@@ -230,3 +230,25 @@
   font-size: 0.7rem;
   margin-right: 0.3rem;
 }
+.photo-card__btn--disabled {
+  opacity: 0.5;
+  cursor: not-allowed !important;
+}
+
+.photo-card__btn--disabled:hover {
+  border-color: var(--border) !important;
+  color: var(--text-secondary) !important;
+  box-shadow: none !important;
+}
+
+.photo-card__lock {
+  font-size: 0.7rem;
+  margin-left: 0.3rem;
+}
+
+.photo-card__author {
+  color: var(--neon-cyan);
+  font-size: 0.7rem;
+  margin-left: 0.5rem;
+  opacity: 0.7;
+}

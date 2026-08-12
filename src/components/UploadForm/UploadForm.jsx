@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import './UploadForm.css'
 
-function UploadForm({ onUpload }) {
+function UploadForm({ onUpload, user }) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [preview, setPreview] = useState(null)
@@ -16,7 +16,6 @@ function UploadForm({ onUpload }) {
     setFileType('')
     
     if (file) {
-      // Проверяем тип файла
       const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
       if (!validImageTypes.includes(file.type)) {
         setError('ERROR: Invalid file type (use JPG, PNG, GIF, WEBP)')
@@ -41,6 +40,11 @@ function UploadForm({ onUpload }) {
   const handleSubmit = (e) => {
     e.preventDefault()
     
+    if (!user) {
+      setError('ERROR: Authentication required')
+      return
+    }
+
     if (!preview) {
       setError('ERROR: No file selected')
       return
@@ -73,14 +77,25 @@ function UploadForm({ onUpload }) {
   }
 
   return (
-    <div className={`upload-form ${isExpanded ? 'upload-form--expanded' : ''}`}>
-      <div className="upload-form__header" onClick={() => setIsExpanded(!isExpanded)}>
+    <div className={`upload-form ${isExpanded ? 'upload-form--expanded' : ''} ${!user ? 'upload-form--locked' : ''}`}>
+      <div className="upload-form__header" onClick={() => {
+        if (!user) {
+          setError('ERROR: Authentication required')
+          return
+        }
+        setIsExpanded(!isExpanded)
+      }}>
         <div className="upload-form__header-left">
-          <span className="upload-form__toggle">{isExpanded ? '▼' : '▶'}</span>
-          <span className="upload-form__title">upload.new.file</span>
+          <span className="upload-form__toggle">
+            {!user ? '🔒' : (isExpanded ? '▼' : '▶')}
+          </span>
+          <span className="upload-form__title">
+            {user ? 'upload.new.file' : 'upload.locked'}
+          </span>
         </div>
         <div className="upload-form__header-right">
-          {preview && (
+          {!user && <span className="upload-form__status">[AUTH REQUIRED]</span>}
+          {user && preview && (
             <span className="upload-form__status">
               [{fileType === 'image/gif' ? 'GIF' : 'IMG'} SELECTED]
             </span>
@@ -88,7 +103,7 @@ function UploadForm({ onUpload }) {
         </div>
       </div>
 
-      {isExpanded && (
+      {isExpanded && user && (
         <form className="upload-form__body" onSubmit={handleSubmit}>
           <div className="upload-form__file-area">
             <input
@@ -102,11 +117,7 @@ function UploadForm({ onUpload }) {
             <label htmlFor="file-upload" className="upload-form__file-label">
               {preview ? (
                 <div className="upload-form__preview-mini">
-                  {fileType === 'image/gif' ? (
-                    <img src={preview} alt="Preview GIF" />
-                  ) : (
-                    <img src={preview} alt="Preview" />
-                  )}
+                  <img src={preview} alt="Preview" />
                   <span className="upload-form__change">[CHANGE]</span>
                 </div>
               ) : (
