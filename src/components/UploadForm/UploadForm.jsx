@@ -18,12 +18,12 @@ function UploadForm({ onUpload, user }) {
     if (file) {
       const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
       if (!validImageTypes.includes(file.type)) {
-        setError('ERROR: Invalid file type (use JPG, PNG, GIF, WEBP)')
+        setError('Неверный тип файла. Используйте JPG, PNG, GIF или WEBP')
         return
       }
 
       if (file.size > 10 * 1024 * 1024) {
-        setError('ERROR: File too large (max 10MB)')
+        setError('Файл слишком большой. Максимальный размер 10 МБ')
         return
       }
 
@@ -41,17 +41,17 @@ function UploadForm({ onUpload, user }) {
     e.preventDefault()
     
     if (!user) {
-      setError('ERROR: Authentication required')
+      setError('Войдите, чтобы загружать фото')
       return
     }
 
     if (!preview) {
-      setError('ERROR: No file selected')
+      setError('Выберите файл')
       return
     }
 
     if (!title.trim()) {
-      setError('ERROR: Title required')
+      setError('Введите название')
       return
     }
 
@@ -80,24 +80,22 @@ function UploadForm({ onUpload, user }) {
     <div className={`upload-form ${isExpanded ? 'upload-form--expanded' : ''} ${!user ? 'upload-form--locked' : ''}`}>
       <div className="upload-form__header" onClick={() => {
         if (!user) {
-          setError('ERROR: Authentication required')
+          setError('Войдите, чтобы загружать фото')
           return
         }
         setIsExpanded(!isExpanded)
       }}>
         <div className="upload-form__header-left">
-          <span className="upload-form__toggle">
-            {!user ? '🔒' : (isExpanded ? '▼' : '▶')}
-          </span>
+          <span className="upload-form__toggle">{isExpanded ? '−' : '+'}</span>
           <span className="upload-form__title">
-            {user ? 'upload.new.file' : 'upload.locked'}
+            {user ? 'Загрузить фото' : 'Войдите для загрузки'}
           </span>
         </div>
         <div className="upload-form__header-right">
-          {!user && <span className="upload-form__status">[AUTH REQUIRED]</span>}
+          {!user && <span className="upload-form__status">🔒</span>}
           {user && preview && (
             <span className="upload-form__status">
-              [{fileType === 'image/gif' ? 'GIF' : 'IMG'} SELECTED]
+              {fileType === 'image/gif' ? 'GIF выбран' : 'Изображение выбрано'}
             </span>
           )}
         </div>
@@ -117,13 +115,13 @@ function UploadForm({ onUpload, user }) {
             <label htmlFor="file-upload" className="upload-form__file-label">
               {preview ? (
                 <div className="upload-form__preview-mini">
-                  <img src={preview} alt="Preview" />
-                  <span className="upload-form__change">[CHANGE]</span>
+                  <img src={preview} alt="Предпросмотр" />
+                  <span className="upload-form__change">Изменить</span>
                 </div>
               ) : (
                 <div className="upload-form__dropzone">
-                  <span className="upload-form__dropzone-icon">[ ]</span>
-                  <span className="upload-form__dropzone-text">SELECT FILE (JPG/PNG/GIF)</span>
+                  <span className="upload-form__dropzone-icon">📁</span>
+                  <span className="upload-form__dropzone-text">Нажмите для выбора файла</span>
                 </div>
               )}
             </label>
@@ -134,13 +132,13 @@ function UploadForm({ onUpload, user }) {
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="filename.jpg"
+              placeholder="Название фото"
               className="upload-form__input"
             />
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="// description..."
+              placeholder="Описание (необязательно)"
               className="upload-form__textarea"
               rows="2"
             />
@@ -148,14 +146,12 @@ function UploadForm({ onUpload, user }) {
 
           {error && (
             <div className="upload-form__error">
-              <span className="upload-form__error-icon">!</span>
               {error}
             </div>
           )}
 
           <button type="submit" className="upload-form__button">
-            <span className="upload-form__button-icon">↑</span>
-            UPLOAD_FILE
+            Загрузить фото
           </button>
         </form>
       )}

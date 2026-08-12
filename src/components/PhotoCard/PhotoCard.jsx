@@ -21,18 +21,20 @@ function PhotoCard({ photo, index = 0, onDelete, onLike, isOwner, isAuthenticate
   const getImageSize = async (imageUrl) => {
     try {
       if (!imageUrl) {
-        setImageSize('0.00MB')
+        setImageSize('0.00 МБ')
         return
       }
       if (imageUrl.startsWith('data:')) {
         const base64 = imageUrl.split(',')[1]
         const sizeInBytes = (base64.length * 3) / 4
         const sizeInMB = sizeInBytes / (1024 * 1024)
-        setImageSize(`${sizeInMB.toFixed(2)}MB`)
+        setImageSize(`${sizeInMB.toFixed(2)} МБ`)
+      } else {
+        setImageSize('Размер неизвестен')
       }
     } catch (error) {
       console.error('Ошибка получения размера:', error)
-      setImageSize('0.00MB')
+      setImageSize('Размер неизвестен')
     }
   }
 
@@ -41,36 +43,36 @@ function PhotoCard({ photo, index = 0, onDelete, onLike, isOwner, isAuthenticate
     if (dateString) {
       const date = new Date(dateString)
       if (!isNaN(date.getTime())) {
-        const year = date.getFullYear()
-        const month = String(date.getMonth() + 1).padStart(2, '0')
-        const day = String(date.getDate()).padStart(2, '0')
-        const hours = String(date.getHours()).padStart(2, '0')
-        const minutes = String(date.getMinutes()).padStart(2, '0')
-        const seconds = String(date.getSeconds()).padStart(2, '0')
-        return `${year}-${month}-${day}_${hours}:${minutes}:${seconds}`
+        const options = { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }
+        return date.toLocaleDateString('ru-RU', options)
       }
     }
-    const now = new Date()
-    const year = now.getFullYear()
-    const month = String(now.getMonth() + 1).padStart(2, '0')
-    const day = String(now.getDate()).padStart(2, '0')
-    const hours = String(now.getHours()).padStart(2, '0')
-    const minutes = String(now.getMinutes()).padStart(2, '0')
-    const seconds = String(now.getSeconds()).padStart(2, '0')
-    return `${year}-${month}-${day}_${hours}:${minutes}:${seconds}`
+    return new Date().toLocaleDateString('ru-RU', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
   }
 
   const handleDelete = (e) => {
     e.stopPropagation()
     if (!isAuthenticated) {
-      alert('Требуется авторизация')
+      alert('Войдите, чтобы удалять фото')
       return
     }
     if (!isOwner) {
       alert('Вы можете удалять только свои фото')
       return
     }
-    if (window.confirm('> Confirm deletion? [y/N]')) {
+    if (window.confirm('Удалить это фото?')) {
       onDelete(photo.id)
     }
   }
@@ -78,7 +80,7 @@ function PhotoCard({ photo, index = 0, onDelete, onLike, isOwner, isAuthenticate
   const handleLike = (e) => {
     e.stopPropagation()
     if (!isAuthenticated) {
-      alert('Требуется авторизация чтобы ставить лайки')
+      alert('Войдите, чтобы ставить лайки')
       return
     }
     onLike(photo.id)
@@ -93,42 +95,33 @@ function PhotoCard({ photo, index = 0, onDelete, onLike, isOwner, isAuthenticate
           #{String(index + 1).padStart(3, '0')}
           {isGif && <span className="photo-card__gif-badge">GIF</span>}
           {photo.author && (
-            <span className="photo-card__author">by {photo.author}</span>
+            <span className="photo-card__author">от {photo.author}</span>
           )}
         </div>
         <div className="photo-card__image-container">
           <img 
             src={photo.imageUrl || photo.image_data} 
             alt={photo.title}
-            className={`photo-card__image ${isGif ? 'photo-card__image--gif' : ''}`}
+            className="photo-card__image"
             loading="lazy"
           />
-          <div className="photo-card__overlay">
-            <div className="photo-card__scanline"></div>
-          </div>
         </div>
         
         <div className="photo-card__info">
-          <h3 className="photo-card__title">
-            <span className="photo-card__title-icon">{isGif ? '{G}' : '{}'}</span>
-            {photo.title}
-          </h3>
+          <h3 className="photo-card__title">{photo.title}</h3>
           {photo.description && (
-            <p className="photo-card__description">
-              <span className="photo-card__comment">// </span>
-              {photo.description}
-            </p>
+            <p className="photo-card__description">{photo.description}</p>
           )}
           <div className="photo-card__meta">
             <span className="photo-card__date">
-              <span className="photo-card__meta-label">created:</span> {formattedDate}
+              <span className="photo-card__meta-label">Создано</span> {formattedDate}
             </span>
             <span className="photo-card__size">
-              <span className="photo-card__meta-label">size:</span> {imageSize}
+              <span className="photo-card__meta-label">Размер</span> {imageSize}
             </span>
             {isGif && (
               <span className="photo-card__type">
-                <span className="photo-card__meta-label">type:</span> GIF
+                <span className="photo-card__meta-label">Тип</span> GIF
               </span>
             )}
           </div>
@@ -140,21 +133,18 @@ function PhotoCard({ photo, index = 0, onDelete, onLike, isOwner, isAuthenticate
               !isAuthenticated ? 'photo-card__btn--disabled' : ''
             } ${photo.user_liked ? 'photo-card__btn--liked' : ''}`}
             onClick={handleLike}
-            title={isAuthenticated ? (photo.user_liked ? "Убрать лайк" : "Поставить лайк") : "Требуется авторизация"}
+            title={isAuthenticated ? (photo.user_liked ? "Убрать лайк" : "Поставить лайк") : "Войдите чтобы лайкнуть"}
           >
-            <span className="photo-card__btn-icon">{photo.user_liked ? '♥' : '♡'}</span>
-            <span className="photo-card__btn-label">LIKE</span>
-            <span className="photo-card__btn-count">[{photo.likes}]</span>
-            {!isAuthenticated && <span className="photo-card__lock">🔒</span>}
+            <span className="photo-card__btn-icon">{photo.user_liked ? '❤️' : '🤍'}</span>
+            <span>{photo.likes}</span>
           </button>
           {isOwner && (
             <button 
               className="photo-card__btn photo-card__btn--delete"
               onClick={handleDelete}
-              title="Delete file"
+              title="Удалить фото"
             >
-              <span className="photo-card__btn-icon">×</span>
-              <span className="photo-card__btn-label">DEL</span>
+              <span>🗑️</span>
             </button>
           )}
         </div>
@@ -165,9 +155,8 @@ function PhotoCard({ photo, index = 0, onDelete, onLike, isOwner, isAuthenticate
           <div className="fullscreen-content" onClick={e => e.stopPropagation()}>
             <div className="fullscreen-header">
               <div className="fullscreen-header-left">
-                <span className="fullscreen-header-icon">[□]</span>
                 <span className="fullscreen-header-title">
-                  {isGif ? 'gif_player.sys' : 'image_viewer.sys'} - {photo.title}
+                  {photo.title}
                 </span>
               </div>
               <div className="fullscreen-header-right">
@@ -186,50 +175,63 @@ function PhotoCard({ photo, index = 0, onDelete, onLike, isOwner, isAuthenticate
                 alt={photo.title}
                 className="fullscreen-image"
               />
-              <div className="fullscreen-scanline"></div>
             </div>
             
             <div className="fullscreen-info">
               <div className="fullscreen-info-grid">
                 <div className="fullscreen-info-item">
-                  <span className="fullscreen-info-label">FILE:</span>
+                  <span className="fullscreen-info-label">Название</span>
                   <span className="fullscreen-info-value">{photo.title}</span>
                 </div>
                 {photo.description && (
                   <div className="fullscreen-info-item">
-                    <span className="fullscreen-info-label">DESC:</span>
+                    <span className="fullscreen-info-label">Описание</span>
                     <span className="fullscreen-info-value">{photo.description}</span>
                   </div>
                 )}
                 <div className="fullscreen-info-item">
-                  <span className="fullscreen-info-label">AUTHOR:</span>
-                  <span className="fullscreen-info-value">{photo.author || 'unknown'}</span>
+                  <span className="fullscreen-info-label">Автор</span>
+                  <span className="fullscreen-info-value">{photo.author || 'Неизвестен'}</span>
                 </div>
                 <div className="fullscreen-info-item">
-                  <span className="fullscreen-info-label">TYPE:</span>
+                  <span className="fullscreen-info-label">Тип</span>
                   <span className="fullscreen-info-value">
-                    {isGif ? 'GIF (animated)' : 'IMAGE (static)'}
+                    {isGif ? 'GIF (анимированный)' : 'Изображение'}
                   </span>
                 </div>
                 <div className="fullscreen-info-item">
-                  <span className="fullscreen-info-label">DATE:</span>
+                  <span className="fullscreen-info-label">Дата</span>
                   <span className="fullscreen-info-value">{formattedDate}</span>
                 </div>
                 <div className="fullscreen-info-item">
-                  <span className="fullscreen-info-label">SIZE:</span>
+                  <span className="fullscreen-info-label">Размер</span>
                   <span className="fullscreen-info-value">{imageSize}</span>
                 </div>
                 <div className="fullscreen-info-item">
-                  <span className="fullscreen-info-label">LIKES:</span>
+                  <span className="fullscreen-info-label">Лайки</span>
                   <span className="fullscreen-info-value">{photo.likes}</span>
                 </div>
               </div>
-              <div className="fullscreen-terminal">
-                <span className="fullscreen-terminal-prompt">$</span>
-                <span className="fullscreen-terminal-text">
-                  {isGif ? 'Animation playing...' : 'Process completed successfully'}
-                </span>
-                <span className="fullscreen-terminal-cursor">█</span>
+              <div className="fullscreen-footer">
+                <button 
+                  className={`photo-card__btn photo-card__btn--like ${
+                    !isAuthenticated ? 'photo-card__btn--disabled' : ''
+                  } ${photo.user_liked ? 'photo-card__btn--liked' : ''}`}
+                  onClick={handleLike}
+                >
+                  <span className="photo-card__btn-icon">{photo.user_liked ? '❤️' : '🤍'}</span>
+                  <span>{photo.user_liked ? 'Убрать лайк' : 'Лайкнуть'}</span>
+                  <span>({photo.likes})</span>
+                </button>
+                {isOwner && (
+                  <button 
+                    className="photo-card__btn photo-card__btn--delete"
+                    onClick={handleDelete}
+                  >
+                    <span>🗑️</span>
+                    <span>Удалить</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>

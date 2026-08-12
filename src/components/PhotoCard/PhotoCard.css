@@ -1,254 +1,258 @@
 .photo-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: var(--radius-md);
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: var(--transition);
   cursor: pointer;
-  position: relative;
-}
-
-.photo-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid transparent;
-  transition: all 0.3s ease;
-  z-index: 1;
-  pointer-events: none;
 }
 
 .photo-card:hover {
-  transform: translateY(-2px);
   border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
-.photo-card:hover::before {
-  border-color: var(--primary);
-  box-shadow: 
-    inset 0 0 20px rgba(0, 255, 136, 0.1),
-    0 0 20px rgba(0, 255, 136, 0.2);
+.photo-card__id {
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.photo-card__gif-badge {
+  background: var(--primary);
+  color: white;
+  padding: 0.1rem 0.4rem;
+  border-radius: 100px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.photo-card__author {
+  color: var(--text-muted);
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 0.65rem;
 }
 
 .photo-card__image-container {
   position: relative;
-  height: 250px;
+  aspect-ratio: 1;
   overflow: hidden;
-  border-bottom: 1px solid var(--border);
-}
-
-.photo-card__image-container::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent 70%,
-    rgba(0, 0, 0, 0.5)
-  );
 }
 
 .photo-card__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: all 0.3s ease;
-  filter: brightness(0.9) contrast(1.1);
+  transition: transform 0.5s ease;
 }
 
 .photo-card:hover .photo-card__image {
-  transform: scale(1.05);
-  filter: brightness(1) contrast(1.1);
+  transform: scale(1.03);
 }
 
 .photo-card__info {
-  padding: 1.5rem;
-  position: relative;
+  padding: 0.8rem 1rem;
 }
 
 .photo-card__title {
-  color: var(--primary);
-  font-size: 1rem;
-  font-weight: 300;
-  letter-spacing: 0.1rem;
-  margin-bottom: 0.5rem;
-  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 0.2rem;
+  color: var(--text-primary);
 }
 
 .photo-card__description {
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.6;
-  margin-bottom: 0.8rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
 }
 
-.photo-card__date {
+.photo-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  font-size: 0.65rem;
   color: var(--text-muted);
-  font-size: 0.7rem;
-  letter-spacing: 0.1rem;
+}
+
+.photo-card__meta-label {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.6rem;
 }
 
 .photo-card__actions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.5rem;
   border-top: 1px solid var(--border);
-  background: var(--bg-secondary);
 }
 
 .photo-card__btn {
+  flex: 1;
+  padding: 0.6rem;
   background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  padding: 0.5rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  border-radius: 2px;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  color: var(--text-muted);
+}
+
+.photo-card__btn:hover:not(.photo-card__btn--disabled) {
+  color: var(--text-primary);
+  background: var(--bg-card-hover);
 }
 
 .photo-card__btn--like {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  border-right: 1px solid var(--border);
 }
 
-.photo-card__btn--like:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 10px rgba(255, 0, 110, 0.3);
+.photo-card__btn--liked {
+  color: var(--primary) !important;
 }
 
-.photo-card__btn--delete:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 10px rgba(255, 0, 110, 0.3);
+.photo-card__btn--liked .photo-card__btn-icon {
+  animation: heartBeat 0.3s ease;
 }
 
-/* Fullscreen styles */
+.photo-card__btn--disabled {
+  opacity: 0.4;
+  cursor: not-allowed !important;
+}
+
+.photo-card__btn-count {
+  font-weight: 500;
+  font-size: 0.7rem;
+}
+
+@keyframes heartBeat {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* Fullscreen */
 .fullscreen-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.95);
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   z-index: 1000;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(20px);
 }
 
 .fullscreen-content {
-  max-width: 90%;
+  max-width: 90vw;
   max-height: 90vh;
-  position: relative;
   background: var(--bg-card);
-  border: 1px solid var(--primary);
-  border-radius: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 0 50px rgba(0, 255, 136, 0.2);
+}
+
+.fullscreen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.fullscreen-header-title {
+  font-weight: 500;
+  font-size: 0.85rem;
 }
 
 .fullscreen-close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: rgba(0, 0, 0, 0.8);
-  color: var(--primary);
-  border: 1px solid var(--primary);
-  font-size: 1.2rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 2px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   cursor: pointer;
-  z-index: 1001;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
+  font-size: 1rem;
+  transition: var(--transition);
 }
 
 .fullscreen-close:hover {
-  background: var(--primary);
-  color: var(--bg-primary);
-  box-shadow: 0 0 20px var(--border-glow);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.fullscreen-image-container {
+  position: relative;
 }
 
 .fullscreen-image {
   max-width: 100%;
-  max-height: 70vh;
+  max-height: 65vh;
   object-fit: contain;
   display: block;
 }
 
 .fullscreen-info {
-  padding: 2rem;
-  background: var(--bg-secondary);
+  padding: 1rem 1.2rem;
   border-top: 1px solid var(--border);
 }
 
-.fullscreen-info h2 {
-  color: var(--primary);
-  font-size: 1.2rem;
-  font-weight: 300;
-  letter-spacing: 0.2rem;
+.fullscreen-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.fullscreen-info-item {
+  font-size: 0.7rem;
+}
+
+.fullscreen-info-label {
+  font-weight: 600;
   text-transform: uppercase;
-  margin-bottom: 0.5rem;
-}
-
-.fullscreen-info p {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  line-height: 1.6;
-  margin-bottom: 0.5rem;
-}
-
-.fullscreen-date {
-  color: var(--text-muted) !important;
-  font-size: 0.7rem !important;
-  letter-spacing: 0.1rem;
-}
-.photo-card__gif-badge {
-  background: var(--neon-purple);
-  color: white;
+  letter-spacing: 0.04em;
   font-size: 0.6rem;
-  padding: 0.1rem 0.3rem;
-  margin-left: 0.5rem;
-  border-radius: 2px;
-  letter-spacing: 0.1rem;
-  animation: blink 2s infinite;
-}
-
-.photo-card__type {
-  display: inline-flex;
-  align-items: center;
-}
-
-.photo-card__meta-label {
   color: var(--text-muted);
-  font-size: 0.7rem;
-  margin-right: 0.3rem;
-}
-.photo-card__btn--disabled {
-  opacity: 0.5;
-  cursor: not-allowed !important;
+  display: block;
+  margin-bottom: 0.1rem;
 }
 
-.photo-card__btn--disabled:hover {
-  border-color: var(--border) !important;
-  color: var(--text-secondary) !important;
-  box-shadow: none !important;
+.fullscreen-info-value {
+  color: var(--text-primary);
 }
 
-.photo-card__lock {
-  font-size: 0.7rem;
-  margin-left: 0.3rem;
+.fullscreen-footer {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
-.photo-card__author {
-  color: var(--neon-cyan);
-  font-size: 0.7rem;
-  margin-left: 0.5rem;
-  opacity: 0.7;
+.fullscreen-footer .photo-card__btn {
+  flex: 1;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
 }

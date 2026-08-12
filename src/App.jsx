@@ -5,6 +5,7 @@ import Gallery from './components/Gallery/Gallery'
 import SearchBar from './components/SearchBar/SearchBar'
 import AuthForm from './components/AuthForm/AuthForm'
 import Profile from './components/Profile/Profile'
+import Particles from './components/Particles/Particles'
 import { api } from './services/api'
 import './App.css'
 
@@ -87,7 +88,6 @@ function App() {
     setShowProfile(false)
   }
 
-  // Функция обновления аватара
   const updateAvatar = async (avatarUrl) => {
     try {
       const updatedUser = await api.updateAvatar(avatarUrl)
@@ -103,7 +103,7 @@ function App() {
 
   const addPhoto = async (newPhoto) => {
     if (!user) {
-      alert('Требуется авторизация для загрузки фото')
+      alert('Войдите, чтобы загружать фото')
       setShowAuth(true)
       return
     }
@@ -126,7 +126,7 @@ function App() {
 
   const deletePhoto = async (id) => {
     if (!user) {
-      alert('Требуется авторизация для удаления фото')
+      alert('Войдите, чтобы удалять фото')
       setShowAuth(true)
       return
     }
@@ -143,7 +143,7 @@ function App() {
 
   const likePhoto = async (id) => {
     if (!user) {
-      alert('Требуется авторизация чтобы ставить лайки')
+      alert('Войдите, чтобы ставить лайки')
       setShowAuth(true)
       return
     }
@@ -166,12 +166,14 @@ function App() {
 
   const filteredAndSortedPhotos = useMemo(() => {
     let result = [...photos]
+    
     if (searchTerm.trim()) {
       result = result.filter(photo => 
         photo.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (photo.description && photo.description.toLowerCase().includes(searchTerm.toLowerCase()))
       )
     }
+    
     result.sort((a, b) => {
       let comparison = 0
       switch (sortBy) {
@@ -191,15 +193,17 @@ function App() {
       }
       return sortOrder === 'asc' ? -comparison : comparison
     })
+    
     return result
   }, [photos, searchTerm, sortBy, sortOrder])
 
   if (error) {
     return (
       <div className="app">
+        <Particles />
         <div className="error-message">
           <p>{error}</p>
-          <button onClick={loadPhotos}>Retry</button>
+          <button onClick={loadPhotos}>Повторить</button>
         </div>
       </div>
     )
@@ -207,6 +211,8 @@ function App() {
 
   return (
     <div className="app">
+      <Particles />
+      
       <Header 
         totalPhotos={photos.length} 
         user={user}
@@ -228,7 +234,7 @@ function App() {
       />
       
       {loading ? (
-        <div className="loading">Loading data...</div>
+        <div className="loading">Загрузка...</div>
       ) : (
         <Gallery 
           photos={filteredAndSortedPhotos}

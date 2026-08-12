@@ -37,14 +37,14 @@ function AuthForm({ onLogin, onRegister, onClose }) {
       <div className="auth-modal" onClick={e => e.stopPropagation()}>
         <div className="auth-modal__header">
           <span className="auth-modal__title">
-            {isLogin ? 'login.sys' : 'register.sys'}
+            {isLogin ? 'Вход' : 'Регистрация'}
           </span>
           <button className="auth-modal__close" onClick={onClose}>×</button>
         </div>
 
         <form className="auth-modal__body" onSubmit={handleSubmit}>
           <div className="auth-modal__field">
-            <label className="auth-modal__label">USERNAME:</label>
+            <label className="auth-modal__label">Имя пользователя</label>
             <input
               type="text"
               value={username}
@@ -57,7 +57,7 @@ function AuthForm({ onLogin, onRegister, onClose }) {
 
           {!isLogin && (
             <div className="auth-modal__field">
-              <label className="auth-modal__label">EMAIL:</label>
+              <label className="auth-modal__label">Email</label>
               <input
                 type="email"
                 value={email}
@@ -70,20 +70,20 @@ function AuthForm({ onLogin, onRegister, onClose }) {
           )}
 
           <div className="auth-modal__field">
-            <label className="auth-modal__label">PASSWORD:</label>
+            <label className="auth-modal__label">Пароль</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="auth-modal__input"
-              placeholder="********"
+              placeholder="••••••••"
               required
               minLength="6"
             />
           </div>
 
           {error && (
-            <div className="auth-modal__error">! {error}</div>
+            <div className="auth-modal__error">{error}</div>
           )}
 
           <button 
@@ -91,7 +91,7 @@ function AuthForm({ onLogin, onRegister, onClose }) {
             className="auth-modal__submit"
             disabled={loading}
           >
-            {loading ? 'PROCESSING...' : (isLogin ? 'LOGIN' : 'REGISTER')}
+            {loading ? 'Загрузка...' : (isLogin ? 'Войти' : 'Зарегистрироваться')}
           </button>
 
           <div className="auth-modal__switch">
@@ -102,7 +102,7 @@ function AuthForm({ onLogin, onRegister, onClose }) {
                 setError('')
               }}
             >
-              {isLogin ? '> Create account' : '> Already have account'}
+              {isLogin ? 'Создать аккаунт' : 'Уже есть аккаунт'}
             </button>
           </div>
         </form>
