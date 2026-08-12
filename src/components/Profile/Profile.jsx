@@ -13,7 +13,11 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString)
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    return date.toLocaleDateString('ru-RU', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    })
   }
 
   const handleAvatarClick = () => {
@@ -25,12 +29,12 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      alert('Please select an image file')
+      alert('Выберите изображение')
       return
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert('File too large (max 5MB)')
+      alert('Файл слишком большой (макс. 5 МБ)')
       return
     }
 
@@ -107,7 +111,7 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
     <div className="profile-overlay" onClick={onClose}>
       <div className="profile-modal" onClick={e => e.stopPropagation()}>
         <div className="profile__header">
-          <span className="profile__title">user_profile.sys</span>
+          <span className="profile__title">Профиль</span>
           <button className="profile__close" onClick={onClose}>×</button>
         </div>
 
@@ -122,7 +126,7 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
                 </div>
               )}
               <div className="profile__avatar-overlay">
-                <span className="profile__avatar-change">EDIT</span>
+                <span className="profile__avatar-change">Сменить</span>
               </div>
             </div>
             <input
@@ -132,7 +136,7 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
               onChange={handleAvatarChange}
               style={{ display: 'none' }}
             />
-            {uploading && <p className="profile__uploading">Processing...</p>}
+            {uploading && <p className="profile__uploading">Загрузка...</p>}
           </div>
 
           <h2 className="profile__username">{user.username}</h2>
@@ -141,37 +145,36 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
           <div className="profile__stats">
             <div className="profile__stat">
               <span className="profile__stat-value">{user.photos_count || 0}</span>
-              <span className="profile__stat-label">Photos uploaded</span>
+              <span className="profile__stat-label">Загружено фото</span>
             </div>
             <div className="profile__stat">
               <span className="profile__stat-value">{user.total_likes || 0}</span>
-              <span className="profile__stat-label">Total likes received</span>
+              <span className="profile__stat-label">Получено лайков</span>
             </div>
             <div className="profile__stat">
               <span className="profile__stat-value">{user.given_likes || 0}</span>
-              <span className="profile__stat-label">Likes given</span>
+              <span className="profile__stat-label">Поставлено лайков</span>
             </div>
           </div>
           
           <div className="profile__info">
             <div className="profile__info-row">
-              <span className="profile__info-label">Member since:</span>
+              <span className="profile__info-label">На сайте с:</span>
               <span className="profile__info-value">{formatDate(user.created_at)}</span>
             </div>
           </div>
 
           <button className="profile__logout" onClick={onLogout}>
-            LOGOUT.exe
+            Выйти
           </button>
         </div>
       </div>
 
-      {/* Модальное окно для обрезки аватара */}
       {showCropper && (
         <div className="cropper-overlay" onClick={e => e.stopPropagation()}>
           <div className="cropper-modal">
             <div className="cropper__header">
-              <span className="cropper__title">crop_avatar.exe</span>
+              <span className="cropper__title">Обрезка аватара</span>
               <button className="cropper__close" onClick={handleCancelCrop}>×</button>
             </div>
 
@@ -193,7 +196,7 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
 
               <div className="cropper__controls">
                 <div className="cropper__control">
-                  <span className="cropper__control-label">ZOOM</span>
+                  <span className="cropper__control-label">Масштаб</span>
                   <input
                     type="range"
                     value={zoom}
@@ -209,7 +212,7 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
 
               <div className="cropper__info">
                 <span className="cropper__info-text">
-                  Use mouse wheel to zoom, drag to position
+                  Крутите колёсико для масштаба, перетаскивайте для позиционирования
                 </span>
               </div>
 
@@ -218,14 +221,14 @@ function Profile({ user, onClose, onLogout, onUpdateAvatar }) {
                   className="cropper__btn cropper__btn--cancel"
                   onClick={handleCancelCrop}
                 >
-                  CANCEL
+                  Отмена
                 </button>
                 <button 
                   className="cropper__btn cropper__btn--save"
                   onClick={handleSaveCropped}
                   disabled={uploading}
                 >
-                  {uploading ? 'SAVING...' : 'SAVE'}
+                  {uploading ? 'Сохранение...' : 'Сохранить'}
                 </button>
               </div>
             </div>

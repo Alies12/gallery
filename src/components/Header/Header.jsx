@@ -21,14 +21,28 @@ function Header({ totalPhotos, user, onLoginClick, onProfileClick, onLogout }) {
 
   return (
     <header className="header">
-      <div className="header__terminal">
-        <div className="header__terminal-bar">
-          <span className="header__dot header__dot--red"></span>
-          <span className="header__dot header__dot--yellow"></span>
-          <span className="header__dot header__dot--green"></span>
-          <span className="header__terminal-title">gallery.sys</span>
-          
-          {/* Блок пользователя справа */}
+      <div className="header__container">
+        <div className="header__brand">
+          <div className="header__logo">Г</div>
+          <div className="header__title-group">
+            <h1 className="header__title">Галерея</h1>
+            <span className="header__subtitle">Коллекция фото</span>
+          </div>
+        </div>
+
+        <div className="header__right">
+          <div className="header__stats">
+            <div className="header__stat">
+              <span className="header__stat-value">{String(totalPhotos).padStart(2, '0')}</span>
+              <span className="header__stat-label">Фото</span>
+            </div>
+            <div className="header__stat-divider" />
+            <div className="header__stat">
+              <span className="header__stat-value">{currentTime}</span>
+              <span className="header__stat-label">Время</span>
+            </div>
+          </div>
+
           <div className="header__user-section">
             {user ? (
               <div className="header__user-menu" onClick={() => setShowUserMenu(!showUserMenu)}>
@@ -40,18 +54,16 @@ function Header({ totalPhotos, user, onLoginClick, onProfileClick, onLogout }) {
                       {user.username[0].toUpperCase()}
                     </div>
                   )}
-                  <span className="header__online-dot"></span>
                 </div>
                 <span className="header__username">{user.username}</span>
                 <span className="header__menu-arrow">▼</span>
               </div>
             ) : (
               <button onClick={onLoginClick} className="header__login-btn">
-                [ LOGIN ]
+                Войти
               </button>
             )}
 
-            {/* Выпадающее меню */}
             {showUserMenu && user && (
               <>
                 <div className="header__menu-overlay" onClick={() => setShowUserMenu(false)} />
@@ -75,11 +87,15 @@ function Header({ totalPhotos, user, onLoginClick, onProfileClick, onLogout }) {
                   <div className="header__dropdown-stats">
                     <div className="header__dropdown-stat">
                       <span className="header__dropdown-stat-value">{user.photos_count || 0}</span>
-                      <span className="header__dropdown-stat-label">Photos</span>
+                      <span className="header__dropdown-stat-label">Фото</span>
                     </div>
                     <div className="header__dropdown-stat">
                       <span className="header__dropdown-stat-value">{user.total_likes || 0}</span>
-                      <span className="header__dropdown-stat-label">Likes</span>
+                      <span className="header__dropdown-stat-label">Лайков</span>
+                    </div>
+                    <div className="header__dropdown-stat">
+                      <span className="header__dropdown-stat-value">{user.given_likes || 0}</span>
+                      <span className="header__dropdown-stat-label">Поставил</span>
                     </div>
                   </div>
 
@@ -91,7 +107,7 @@ function Header({ totalPhotos, user, onLoginClick, onProfileClick, onLogout }) {
                         onProfileClick()
                       }}
                     >
-                      PROFILE
+                      Профиль
                     </button>
                     <button 
                       className="header__dropdown-btn header__dropdown-btn--logout"
@@ -100,35 +116,12 @@ function Header({ totalPhotos, user, onLoginClick, onProfileClick, onLogout }) {
                         onLogout()
                       }}
                     >
-                      LOGOUT
+                      Выйти
                     </button>
                   </div>
                 </div>
               </>
             )}
-          </div>
-        </div>
-        
-        <div className="header__content">
-          <h1 className="header__title">
-            <span className="header__prompt">root@cyber:~$</span> ./photo_gallery
-          </h1>
-          
-          <div className="header__stats">
-            <div className="header__stat">
-              <span className="header__stat-label">STATUS:</span>
-              <span className="header__stat-value header__stat-value--online">ONLINE</span>
-            </div>
-            {totalPhotos > 0 && (
-              <div className="header__stat">
-                <span className="header__stat-label">FILES:</span>
-                <span className="header__stat-value">{String(totalPhotos).padStart(3, '0')}</span>
-              </div>
-            )}
-            <div className="header__stat">
-              <span className="header__stat-label">TIME:</span>
-              <span className="header__stat-value">{currentTime}</span>
-            </div>
           </div>
         </div>
       </div>

@@ -6,20 +6,14 @@ function Gallery({ photos, onDelete, onLike, currentUser }) {
     return (
       <div className="gallery__empty">
         <div className="gallery__empty-icon">
-          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-            <rect x="4" y="4" width="56" height="56" rx="4" stroke="currentColor" strokeWidth="2"/>
-            <circle cx="22" cy="22" r="6" stroke="currentColor" strokeWidth="2"/>
-            <path d="M8 48L22 32L34 44L46 28L56 42V56H8V48Z" stroke="currentColor" strokeWidth="2"/>
-            <circle cx="46" cy="20" r="2" fill="currentColor"/>
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
           </svg>
         </div>
-        <p className="gallery__empty-text">NO_DATA_FOUND</p>
-        <p className="gallery__empty-subtext">Upload files to display content</p>
-        <div className="gallery__empty-terminal">
-          <span className="gallery__empty-prompt">$</span> 
-          <span className="gallery__empty-command">ls -la /gallery/</span>
-          <span className="gallery__empty-cursor">█</span>
-        </div>
+        <h3 className="gallery__empty-text">Нет фотографий</h3>
+        <p className="gallery__empty-subtext">Загрузите первую фотографию</p>
       </div>
     )
   }
@@ -27,15 +21,8 @@ function Gallery({ photos, onDelete, onLike, currentUser }) {
   return (
     <div className="gallery">
       <div className="gallery__header">
-        <div className="gallery__header-left">
-          <span className="gallery__header-icon">[□]</span>
-          <span className="gallery__header-title">explorer.exe /gallery</span>
-        </div>
-        <div className="gallery__header-right">
-          <span className="gallery__header-count">
-            {String(photos.length).padStart(3, '0')} items
-          </span>
-        </div>
+        <h2 className="gallery__header-title">Все фото</h2>
+        <span className="gallery__header-count">{photos.length} фото</span>
       </div>
       <div className="gallery__grid">
         {photos.map((photo, index) => (

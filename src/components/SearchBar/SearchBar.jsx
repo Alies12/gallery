@@ -13,12 +13,12 @@ function SearchBar({
     <div className="search-bar">
       <div className="search-bar__container">
         <div className="search-bar__search">
-          <span className="search-bar__icon">⌕</span>
+          <span className="search-bar__icon">🔍</span>
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Поиск по названию или описанию..."
+            placeholder="Поиск фото..."
             className="search-bar__input"
           />
           {searchTerm && (
@@ -32,44 +32,35 @@ function SearchBar({
         </div>
 
         <div className="search-bar__controls">
-          <div className="search-bar__sort">
-            <span className="search-bar__label">SORT:</span>
-            <div className="search-bar__buttons">
-              <button
-                className={`search-bar__sort-btn ${sortBy === 'date' ? 'search-bar__sort-btn--active' : ''}`}
-                onClick={() => onSortChange('date')}
-              >
-                DATE
-              </button>
-              <button
-                className={`search-bar__sort-btn ${sortBy === 'name' ? 'search-bar__sort-btn--active' : ''}`}
-                onClick={() => onSortChange('name')}
-              >
-                NAME
-              </button>
-              <button
-                className={`search-bar__sort-btn ${sortBy === 'likes' ? 'search-bar__sort-btn--active' : ''}`}
-                onClick={() => onSortChange('likes')}
-              >
-                LIKES
-              </button>
-            </div>
-          </div>
-
-          <div className="search-bar__order">
-            <span className="search-bar__label">ORDER:</span>
+          <div className="search-bar__buttons">
             <button
-              className={`search-bar__order-btn ${sortOrder === 'desc' ? 'search-bar__order-btn--active' : ''}`}
-              onClick={() => onSortOrderChange(sortOrder === 'asc' ? 'desc' : 'asc')}
+              className={`search-bar__sort-btn ${sortBy === 'date' ? 'search-bar__sort-btn--active' : ''}`}
+              onClick={() => onSortChange('date')}
             >
-              {sortOrder === 'asc' ? '↑ ASC' : '↓ DESC'}
+              Дата
+            </button>
+            <button
+              className={`search-bar__sort-btn ${sortBy === 'name' ? 'search-bar__sort-btn--active' : ''}`}
+              onClick={() => onSortChange('name')}
+            >
+              Имя
+            </button>
+            <button
+              className={`search-bar__sort-btn ${sortBy === 'likes' ? 'search-bar__sort-btn--active' : ''}`}
+              onClick={() => onSortChange('likes')}
+            >
+              Лайки
             </button>
           </div>
 
-          <div className="search-bar__results">
-            <span className="search-bar__label">FOUND:</span>
-            <span className="search-bar__count">{String(totalResults).padStart(3, '0')}</span>
-          </div>
+          <button
+            className="search-bar__order-btn"
+            onClick={() => onSortOrderChange(sortOrder === 'asc' ? 'desc' : 'asc')}
+          >
+            {sortOrder === 'asc' ? '↑ Возр' : '↓ Убыв'}
+          </button>
+
+          <span className="search-bar__count">Найдено: {totalResults}</span>
         </div>
       </div>
     </div>
