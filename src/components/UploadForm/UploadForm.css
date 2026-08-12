@@ -214,7 +214,17 @@
 .upload-form__button-icon {
   font-size: 1rem;
 }
+.upload-form--locked {
+  opacity: 0.7;
+}
 
+.upload-form--locked .upload-form__header {
+  cursor: not-allowed;
+}
+
+.upload-form--locked .upload-form__title {
+  color: var(--text-muted);
+}
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.3; }

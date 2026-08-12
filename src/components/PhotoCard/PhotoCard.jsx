@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './PhotoCard.css'
 
-function PhotoCard({ photo, index = 0, onDelete, onLike }) {
+function PhotoCard({ photo, index = 0, onDelete, onLike, isOwner, isAuthenticated }) {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [imageSize, setImageSize] = useState('...')
   const [isGif, setIsGif] = useState(false)
@@ -9,14 +9,11 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
   useEffect(() => {
     const imageUrl = photo.imageUrl || photo.image_data
     if (imageUrl) {
-      // Проверяем, является ли файл GIF
       if (imageUrl.startsWith('data:image/gif') || 
           photo.fileType === 'image/gif' ||
           imageUrl.toLowerCase().includes('.gif')) {
         setIsGif(true)
       }
-
-      // Получаем размер
       getImageSize(imageUrl)
     }
   }, [photo.imageUrl, photo.image_data, photo.fileType])
@@ -27,42 +24,11 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
         setImageSize('0.00MB')
         return
       }
-
       if (imageUrl.startsWith('data:')) {
         const base64 = imageUrl.split(',')[1]
         const sizeInBytes = (base64.length * 3) / 4
         const sizeInMB = sizeInBytes / (1024 * 1024)
         setImageSize(`${sizeInMB.toFixed(2)}MB`)
-      } else {
-        const response = await fetch(imageUrl, { method: 'HEAD' })
-        const contentLength = response.headers.get('content-length')
-        
-        if (contentLength) {
-          const sizeInMB = parseInt(contentLength) / (1024 * 1024)
-          setImageSize(`${sizeInMB.toFixed(2)}MB`)
-        } else {
-          const img = new Image()
-          img.src = imageUrl
-          await new Promise((resolve, reject) => {
-            img.onload = resolve
-            img.onerror = reject
-          })
-          
-          const canvas = document.createElement('canvas')
-          canvas.width = img.width
-          canvas.height = img.height
-          const ctx = canvas.getContext('2d')
-          ctx.drawImage(img, 0, 0)
-          
-          canvas.toBlob((blob) => {
-            if (blob) {
-              const sizeInMB = blob.size / (1024 * 1024)
-              setImageSize(`${sizeInMB.toFixed(2)}MB`)
-            } else {
-              setImageSize('0.00MB')
-            }
-          })
-        }
       }
     } catch (error) {
       console.error('Ошибка получения размера:', error)
@@ -72,7 +38,6 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
 
   const getFormattedDate = () => {
     const dateString = photo.date || photo.created_at
-    
     if (dateString) {
       const date = new Date(dateString)
       if (!isNaN(date.getTime())) {
@@ -85,7 +50,6 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
         return `${year}-${month}-${day}_${hours}:${minutes}:${seconds}`
       }
     }
-    
     const now = new Date()
     const year = now.getFullYear()
     const month = String(now.getMonth() + 1).padStart(2, '0')
@@ -98,6 +62,14 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
 
   const handleDelete = (e) => {
     e.stopPropagation()
+    if (!isAuthenticated) {
+      alert('Требуется авторизация')
+      return
+    }
+    if (!isOwner) {
+      alert('Вы можете удалять только свои фото')
+      return
+    }
     if (window.confirm('> Confirm deletion? [y/N]')) {
       onDelete(photo.id)
     }
@@ -105,6 +77,10 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
 
   const handleLike = (e) => {
     e.stopPropagation()
+    if (!isAuthenticated) {
+      alert('Требуется авторизация чтобы ставить лайки')
+      return
+    }
     onLike(photo.id)
   }
 
@@ -116,6 +92,9 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
         <div className="photo-card__id">
           #{String(index + 1).padStart(3, '0')}
           {isGif && <span className="photo-card__gif-badge">GIF</span>}
+          {photo.author && (
+            <span className="photo-card__author">by {photo.author}</span>
+          )}
         </div>
         <div className="photo-card__image-container">
           <img 
@@ -157,22 +136,27 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
 
         <div className="photo-card__actions">
           <button 
-            className="photo-card__btn photo-card__btn--like"
+            className={`photo-card__btn photo-card__btn--like ${
+              !isAuthenticated ? 'photo-card__btn--disabled' : ''
+            } ${photo.user_liked ? 'photo-card__btn--liked' : ''}`}
             onClick={handleLike}
-            title="Like file"
+            title={isAuthenticated ? (photo.user_liked ? "Убрать лайк" : "Поставить лайк") : "Требуется авторизация"}
           >
-            <span className="photo-card__btn-icon">♥</span>
+            <span className="photo-card__btn-icon">{photo.user_liked ? '♥' : '♡'}</span>
             <span className="photo-card__btn-label">LIKE</span>
             <span className="photo-card__btn-count">[{photo.likes}]</span>
+            {!isAuthenticated && <span className="photo-card__lock">🔒</span>}
           </button>
-          <button 
-            className="photo-card__btn photo-card__btn--delete"
-            onClick={handleDelete}
-            title="Delete file"
-          >
-            <span className="photo-card__btn-icon">×</span>
-            <span className="photo-card__btn-label">DEL</span>
-          </button>
+          {isOwner && (
+            <button 
+              className="photo-card__btn photo-card__btn--delete"
+              onClick={handleDelete}
+              title="Delete file"
+            >
+              <span className="photo-card__btn-icon">×</span>
+              <span className="photo-card__btn-label">DEL</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -217,6 +201,10 @@ function PhotoCard({ photo, index = 0, onDelete, onLike }) {
                     <span className="fullscreen-info-value">{photo.description}</span>
                   </div>
                 )}
+                <div className="fullscreen-info-item">
+                  <span className="fullscreen-info-label">AUTHOR:</span>
+                  <span className="fullscreen-info-value">{photo.author || 'unknown'}</span>
+                </div>
                 <div className="fullscreen-info-item">
                   <span className="fullscreen-info-label">TYPE:</span>
                   <span className="fullscreen-info-value">

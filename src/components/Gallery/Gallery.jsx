@@ -1,7 +1,7 @@
 import PhotoCard from '../PhotoCard/PhotoCard'
 import './Gallery.css'
 
-function Gallery({ photos, onDelete, onLike }) {
+function Gallery({ photos, onDelete, onLike, currentUser }) {
   if (photos.length === 0) {
     return (
       <div className="gallery__empty">
@@ -45,6 +45,8 @@ function Gallery({ photos, onDelete, onLike }) {
             index={index}
             onDelete={onDelete}
             onLike={onLike}
+            isOwner={currentUser && photo.user_id === currentUser.id}
+            isAuthenticated={!!currentUser}
           />
         ))}
       </div>

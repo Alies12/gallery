@@ -3,6 +3,8 @@ import Header from './components/Header/Header'
 import UploadForm from './components/UploadForm/UploadForm'
 import Gallery from './components/Gallery/Gallery'
 import SearchBar from './components/SearchBar/SearchBar'
+import AuthForm from './components/AuthForm/AuthForm'
+import Profile from './components/Profile/Profile'
 import { api } from './services/api'
 import './App.css'
 
@@ -11,12 +13,30 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
-  const [sortBy, setSortBy] = useState('date') // date, name, size
-  const [sortOrder, setSortOrder] = useState('desc') // asc, desc
+  const [sortBy, setSortBy] = useState('date')
+  const [sortOrder, setSortOrder] = useState('desc')
+  
+  const [user, setUser] = useState(null)
+  const [token, setToken] = useState(localStorage.getItem('token'))
+  const [showAuth, setShowAuth] = useState(false)
+  const [showProfile, setShowProfile] = useState(false)
 
   useEffect(() => {
+    if (token) {
+      loadUserProfile()
+    }
     loadPhotos()
-  }, [])
+  }, [token])
+
+  const loadUserProfile = async () => {
+    try {
+      const profile = await api.getProfile()
+      setUser(profile)
+    } catch (err) {
+      console.error('Ошибка загрузки профиля:', err)
+      logout()
+    }
+  }
 
   const loadPhotos = async () => {
     try {
@@ -25,7 +45,8 @@ function App() {
       setPhotos(data.map(photo => ({
         ...photo,
         imageUrl: photo.image_data,
-        date: photo.created_at || new Date().toISOString()
+        date: photo.created_at || new Date().toISOString(),
+        author: photo.username
       })))
     } catch (err) {
       setError('Ошибка загрузки фотографий')
@@ -35,15 +56,68 @@ function App() {
     }
   }
 
+  const handleLogin = async (username, password) => {
+    try {
+      const data = await api.login(username, password)
+      localStorage.setItem('token', data.token)
+      setToken(data.token)
+      setUser(data.user)
+      setShowAuth(false)
+    } catch (err) {
+      throw err
+    }
+  }
+
+  const handleRegister = async (username, email, password) => {
+    try {
+      const data = await api.register(username, email, password)
+      localStorage.setItem('token', data.token)
+      setToken(data.token)
+      setUser(data.user)
+      setShowAuth(false)
+    } catch (err) {
+      throw err
+    }
+  }
+
+  const logout = () => {
+    localStorage.removeItem('token')
+    setToken(null)
+    setUser(null)
+    setShowProfile(false)
+  }
+
+  // Функция обновления аватара
+  const updateAvatar = async (avatarUrl) => {
+    try {
+      const updatedUser = await api.updateAvatar(avatarUrl)
+      setUser(prevUser => ({
+        ...prevUser,
+        avatar_url: updatedUser.avatar_url
+      }))
+    } catch (err) {
+      console.error('Ошибка обновления аватара:', err)
+      alert('Ошибка при обновлении аватара')
+    }
+  }
+
   const addPhoto = async (newPhoto) => {
+    if (!user) {
+      alert('Требуется авторизация для загрузки фото')
+      setShowAuth(true)
+      return
+    }
+    
     try {
       const savedPhoto = await api.uploadPhoto(newPhoto)
       const photoWithDate = {
         ...savedPhoto,
         imageUrl: savedPhoto.image_data || newPhoto.imageUrl,
-        date: new Date().toISOString()
+        date: new Date().toISOString(),
+        author: user?.username
       }
       setPhotos(prevPhotos => [photoWithDate, ...prevPhotos])
+      loadUserProfile()
     } catch (err) {
       console.error('Ошибка добавления фото:', err)
       alert('Ошибка при загрузке фото')
@@ -51,9 +125,16 @@ function App() {
   }
 
   const deletePhoto = async (id) => {
+    if (!user) {
+      alert('Требуется авторизация для удаления фото')
+      setShowAuth(true)
+      return
+    }
+
     try {
       await api.deletePhoto(id)
       setPhotos(photos.filter(photo => photo.id !== id))
+      loadUserProfile()
     } catch (err) {
       console.error('Ошибка удаления фото:', err)
       alert('Ошибка при удалении фото')
@@ -61,34 +142,38 @@ function App() {
   }
 
   const likePhoto = async (id) => {
+    if (!user) {
+      alert('Требуется авторизация чтобы ставить лайки')
+      setShowAuth(true)
+      return
+    }
+
     try {
       const updatedPhoto = await api.likePhoto(id)
       setPhotos(photos.map(photo => 
         photo.id === id 
-          ? { ...photo, likes: updatedPhoto.likes }
+          ? { ...photo, likes: updatedPhoto.likes, user_liked: updatedPhoto.user_liked }
           : photo
       ))
+      
+      if (user) {
+        loadUserProfile()
+      }
     } catch (err) {
       console.error('Ошибка при лайке:', err)
     }
   }
 
-  // Фильтрация и сортировка фото
   const filteredAndSortedPhotos = useMemo(() => {
     let result = [...photos]
-
-    // Поиск по названию
     if (searchTerm.trim()) {
       result = result.filter(photo => 
         photo.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (photo.description && photo.description.toLowerCase().includes(searchTerm.toLowerCase()))
       )
     }
-
-    // Сортировка
     result.sort((a, b) => {
       let comparison = 0
-      
       switch (sortBy) {
         case 'name':
           comparison = a.title.localeCompare(b.title)
@@ -104,10 +189,8 @@ function App() {
         default:
           comparison = 0
       }
-
       return sortOrder === 'asc' ? -comparison : comparison
     })
-
     return result
   }, [photos, searchTerm, sortBy, sortOrder])
 
@@ -124,8 +207,16 @@ function App() {
 
   return (
     <div className="app">
-      <Header totalPhotos={photos.length} />
-      <UploadForm onUpload={addPhoto} />
+      <Header 
+        totalPhotos={photos.length} 
+        user={user}
+        onLoginClick={() => setShowAuth(true)}
+        onProfileClick={() => setShowProfile(true)}
+        onLogout={logout}
+      />
+      
+      <UploadForm onUpload={addPhoto} user={user} />
+      
       <SearchBar 
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
@@ -135,6 +226,7 @@ function App() {
         onSortOrderChange={setSortOrder}
         totalResults={filteredAndSortedPhotos.length}
       />
+      
       {loading ? (
         <div className="loading">Loading data...</div>
       ) : (
@@ -142,6 +234,24 @@ function App() {
           photos={filteredAndSortedPhotos}
           onDelete={deletePhoto}
           onLike={likePhoto}
+          currentUser={user}
+        />
+      )}
+
+      {showAuth && (
+        <AuthForm 
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          onClose={() => setShowAuth(false)}
+        />
+      )}
+
+      {showProfile && user && (
+        <Profile 
+          user={user}
+          onClose={() => setShowProfile(false)}
+          onLogout={logout}
+          onUpdateAvatar={updateAvatar}
         />
       )}
     </div>
